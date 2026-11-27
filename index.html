@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  Vite dev-server entry for @loadscript/workspace (same `index.html` →
+  `src/main.tsx` mount convention as @loadscript/chat).
+  Serves the Nexus dashboard at `/`; the graph itself is built by the
+  @presource/workspace engine underneath.
+  Run with: yarn workspace @loadscript/workspace dev  (or `npm run dev` here).
+-->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Loadscript Workspace — Nexus Dashboard (Dev)</title>
+        <style>
+            /* Full-window canvas host — the dashboard fills its parent. */
+            html,
+            body,
+            #root {
+                height: 100%;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

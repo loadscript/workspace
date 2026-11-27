@@ -1,0 +1,24 @@
+{
+    // Self-contained config (no `extends` outside the repo): this package is a
+    // standalone GitHub repo (git@github.com:loadscript/workspace). Options mirror
+    // the noobscript workspace root tsconfig.json so behavior is identical when
+    // the package is developed inside the workspace. The package publishes
+    // TypeScript source, so this config never emits — the only mode is the
+    // `tsc --noEmit` type check, and `noEmit` below requires that.
+    "compilerOptions": {
+        "module": "ESNext",
+        "target": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react",
+        "skipLibCheck": true,
+        "allowJs": true,
+        "experimentalDecorators": true,
+        "noEmit": true,
+        "esModuleInterop": true,
+        "strict": true,
+        "lib": ["decorators", "dom", "es5", "scripthost", "es2015.collection"],
+        "types": ["node", "vitest/globals"]
+    },
+    "exclude": ["node_modules", "Temp", "**/Temp", "**/*.test.ts", "**/*.test.tsx", "**/dist/*", "**/lib/*"],
+    "include": ["*.ts", "*.tsx", "**/*.ts", "**/*.tsx"]
+}

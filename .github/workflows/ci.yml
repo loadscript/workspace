@@ -1,0 +1,44 @@
+# Typecheck and test the workspace UI.
+#
+# No lockfile is committed, so `npm install` rather than `npm ci`.
+# The package publishes its TypeScript sources (main/module/types/exports ->
+# src/index.ts): there is no build step, only the vitest run.
+# The test environment is jsdom (vitest.config.ts): this is a React UI package
+# — its suites mount `NexusDashboard`/`NexusFlowNode` with React Flow pointer
+# gestures — so `jsdom` and `@testing-library/react` are declared as
+# devDependencies and `npm install` brings them in (no extra install step).
+#
+# Triggers and permissions mirror the sibling loadscript repositories
+# (`loadscript/harness`, `loadscript/chat`); there is no Pages deploy here.
+
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+
+            - name: Setup Node
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+
+            - name: Install dependencies
+              run: npm install
+
+            - name: Typecheck
+              run: npm run typecheck
+
+            - name: Test
+              run: npm test

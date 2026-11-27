@@ -1,0 +1,49 @@
+# ============================================================================
+# .gitignore — @loadscript/workspace (standalone repo)
+# Build artifacts, caches and local noise never get pushed.
+# Source of truth is src/ (raw TypeScript, `.ts` + `.tsx`) — the package is a
+# library, so nothing is compiled: `vite` runs only as the dev server and
+# `vitest`/`vite-node` transform on the fly.
+# ============================================================================
+
+# Dependencies
+node_modules/
+
+# Build output — there is no build step (the package publishes raw TS), so
+# these are kept only as a safety net against a stray `vite build`/`tsc` run
+# being committed.
+dist/
+build/
+lib/
+out/
+*.tsbuildinfo
+
+# Test output (vitest run --coverage) and the dev-server/Vite caches
+coverage/
+.vite/
+.vite-temp/
+
+# Turborepo local caches and per-task run logs
+.turbo/
+
+# Linter cache
+.eslintcache
+
+# Package-manager logs
+yarn-debug.log*
+yarn-error.log*
+npm-debug.log*
+pnpm-debug.log*
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+keys
+
+# Agent scratch space (see root AGENTS.md) — never commit, at any depth
+Temp/
+
+# OS junk
+.DS_Store
+Thumbs.db
