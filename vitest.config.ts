@@ -1,11 +1,11 @@
 // Vitest configuration for @loadscript/workspace.
 //
-// The environment is JSDOM: this package is a React UI package — its suites
+// The environment is happy-dom: this package is a React UI package — its suites
 // MOUNT `NexusDashboard` and `NexusFlowNode` (React Flow's real pointer
 // plumbing included), so the old "pure Node utilities, no DOM" premise is gone
 // with the empty-barrel package it described. The matching devDependencies
-// (`jsdom`, `@testing-library/react`, `@types/react*`) are declared in
-// package.json, and CI installs them (`npm install`, no explicit jsdom step).
+// (`happy-dom`, `@testing-library/react`, `@types/react*`) are declared in
+// package.json, and CI installs them (`npm install`, no explicit happy-dom step).
 //
 // No `oxc.jsx` runtime pin is needed here (unlike the repo-root and
 // @loadscript/chat configs): every `.tsx` file in this package — components,
@@ -15,10 +15,12 @@
 // `yarn vitest run` still works because the repo-root config pins `automatic`,
 // a superset that also serves sources that import React.
 import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
     test: {
-        environment: 'jsdom',
+        setupFiles: [fileURLToPath(new URL('../../../vitest.setup.ts', import.meta.url))],
+        environment: 'happy-dom',
         globals: true,
         // Test discovery is scoped to this package (same as @loadscript/chat), so
         // a run started from the monorepo root cannot pick up sibling suites.
@@ -51,7 +53,7 @@ export default defineConfig({
                 'src/**/*.d.ts',
                 'src/**/index.ts',
                 // The `yarn dev` mount: a Vite-only entry, outside the published
-                // graph and unreachable from jsdom suites.
+                // graph and unreachable from happy-dom suites.
                 'src/main.tsx',
             ],
             reportsDirectory: 'coverage',

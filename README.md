@@ -50,7 +50,7 @@ the dashboard a sized parent.
 
 ```bash
 yarn dev       # vite dev server on :4600 → index.html + src/main.tsx
-yarn test      # vitest run --coverage (jsdom + @testing-library/react)
+yarn test      # vitest run --coverage (happy-dom + @testing-library/react)
 yarn typecheck # tsc --noEmit
 ```
 
