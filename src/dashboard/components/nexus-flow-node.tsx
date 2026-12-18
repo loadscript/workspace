@@ -153,16 +153,16 @@
  * accept booleans — no third write channel exists.
  *
  * NODE BYPASS (the header eye): the header NAME cluster carries an eye
- * (`👁`, `role="button"`, `aria-pressed`) right next to the node title.
- * Clicking it flips `node.meta.bypassed` (`setNexusNodeBypassed`,
- * @presource/workspace): a BYPASSED node does no work — every reader of
- * its values resolves PAST it to the value the node itself consumed (its
- * first linked input — `nexusNodeBypassInput` — passed straight through to
- * its outputs, implemented inside `nexusFlowResolveLink`,
+ * (`EyeIcon` from @rightless/icons, `role="button"`, `aria-pressed`) right
+ * next to the node title. Clicking it flips `node.meta.bypassed`
+ * (`setNexusNodeBypassed`, @presource/workspace): a BYPASSED node does no
+ * work — every reader of its values resolves PAST it to the value the node
+ * itself consumed (its first linked input — `nexusNodeBypassInput` — passed
+ * straight through to its outputs, implemented inside `nexusFlowResolveLink`,
  * @presource/workspace). The flag rides `tree.json()` saves via the meta
- * pocket. Feedback: the eye gains a red strike-through, the Shell dims
- * (opacity), and `bridge.refresh()` repaints EVERY card — consumer cards
- * re-route their resolution instantly. Toggling back restores the node.
+ * pocket. Feedback: the eye turns red (its `currentColor` stroke), the Shell
+ * dims (opacity), and `bridge.refresh()` repaints EVERY card — consumer
+ * cards re-route their resolution instantly. Toggling back restores the node.
  *
  * NODE TITLE EDITING: the header NAME is itself contentEditable
  * (`EditableName` — the same uncontrolled pattern as `EditableKey`). A
@@ -282,6 +282,11 @@ import { styledComponent } from '@presource/react';
 // string→number coercion helper (`numberEnsures`) travelled to the engine
 // together with `nexusCoerceValueForType`, so this file no longer imports it.
 import { isInvalid } from '@presource/core';
+// RIGHTLESS ICONS — the bypass control is the icon package's eye now (the
+// emoji text stand-in retired; see the NODE BYPASS note in the file header).
+// The 12px box matches the header's 11px monospace line the glyph sat on, and
+// `nexusNodeRequiredWidth` budgets it through `controlPx` (flow-node-geometry.ts).
+import { EyeIcon } from '@rightless/icons';
 // ── Engine: `@presource/workspace` owns every data-model/semantic symbol ───
 // The nexus node/tree model (`nexusNodeValue`, `nexusValueTypeOf`, bypass
 // flags, link predicates), the graph surgery the card calls on commit
@@ -484,14 +489,21 @@ const HeaderLeft = styledComponent('span', {
     overflow: 'hidden',
 });
 
+// The bypass eye's square edge, in px — ONE constant shared by the rendered
+// EyeIcon and the width budget (`controlPx` below), so the clamp can never
+// drift from the glyph it measures.
+const NEXUS_BYPASS_EYE_SIZE = 12;
+
 // The bypass EYE next to the node title (NODE BYPASS in the docstring):
 // click flips `meta.bypassed`, so a bypassed node passes its first linked
 // input straight through to its outputs (`nexusFlowResolveLink`,
 // @presource/workspace). Feedback states: ACTIVE node → plain dimmed eye;
-// BYPASSED node → red strike-through eye (aria-pressed mirrors the flag for
-// tests/screen readers). `userSelect: 'none'` — the header name beside it is
-// a text surface, but the eye is a button, never selectable text. flexShrink
-// 0: the eye is required chrome, only the title may collapse.
+// BYPASSED node → red eye (the glyph is an SVG icon now — a text
+// line-through cannot paint across it, so the red `currentColor` tint IS
+// the strike; aria-pressed mirrors the flag for tests/screen readers).
+// `userSelect: 'none'` — the header name beside it is a text surface, but
+// the eye is a button, never selectable text. flexShrink 0: the eye is
+// required chrome, only the title may collapse.
 const BypassEye = styledComponent<{ bypassed?: boolean }>('span', {
     flexShrink: 0,
     cursor: 'pointer',
@@ -499,7 +511,6 @@ const BypassEye = styledComponent<{ bypassed?: boolean }>('span', {
     fontWeight: 400,
     lineHeight: 1,
     opacity: ({ bypassed }) => (bypassed ? undefined : '0.45'),
-    textDecoration: ({ bypassed }) => (bypassed ? 'line-through' : undefined),
     color: ({ bypassed }) => (bypassed ? '#e06b6b' : undefined),
 });
 
@@ -1914,7 +1925,9 @@ export const NexusFlowNode = ({ id, selected, data }: NodeProps<NexusFlowNodeDat
                 // The bypass eye is PERMANENT header chrome next to the title
                 // — the clamp must budget its advance (plus its cluster gap)
                 // or the header could clamp narrower than its real content.
-                control: '👁',
+                // It is a fixed-size EyeIcon now, so the budget is its pixel
+                // edge (`controlPx`), not a text advance.
+                controlPx: NEXUS_BYPASS_EYE_SIZE,
                 extras: [
                     ...(cycleError ? ['⟳ cycle'] : []),
                     ...(node.type !== NEXUS_NODE_TYPE_CUSTOM ? [`extends ${node.type}`] : []),
@@ -1977,7 +1990,7 @@ export const NexusFlowNode = ({ id, selected, data }: NodeProps<NexusFlowNodeDat
                         }
                         onClick={toggleBypass}
                     >
-                        👁
+                        <EyeIcon size={NEXUS_BYPASS_EYE_SIZE} />
                     </BypassEye>
                 </HeaderLeft>
                 <HeaderRight>

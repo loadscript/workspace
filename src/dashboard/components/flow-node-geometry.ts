@@ -100,9 +100,10 @@ export type NexusNodeWidthRow = {
  * `max(` header cost, widest row cost `)`.
  *
  * Header: Shell-side paddings (8+8) + title (11px) + an optional left
- * CLUSTER control (the bypass eye — 4px cluster gap + its 11px text; a
- * surrogate-pair glyph like '👁' measures 2 code units ≈ an honest emoji
- * advance) + a 6px inter-cluster gap + `#id` badge (11px) + each extra badge
+ * CLUSTER control (the bypass eye — 4px cluster gap + its advance: `control`
+ * measures TEXT at 11px per code unit; `controlPx` budgets a fixed-size icon
+ * — the eye is an EyeIcon now, so the node card passes its pixel edge) + a
+ * 6px inter-cluster gap + `#id` badge (11px) + each extra badge
  * (9px, 6px gaps inside the right cluster).
  *
  * Row: paddings (14+14) + key (11px) + 6px cluster gap + type badge (9px
@@ -110,14 +111,17 @@ export type NexusNodeWidthRow = {
  * + 2+2 editor padding) + attribution (6px gap + 9px text) when inherited.
  */
 export const nexusNodeRequiredWidth = (
-    header: { name: string; idBadge: string; control?: string; extras?: Array<string> },
+    header: { name: string; idBadge: string; control?: string; controlPx?: number; extras?: Array<string> },
     rows: Array<NexusNodeWidthRow>,
 ): number => {
     const extras = header.extras ?? [];
+    // The left cluster's control advance: a fixed-size icon (`controlPx`, the
+    // eye's real edge) wins over the text-measuring `control` path.
+    const controlAdvance = header.controlPx ?? (header.control ? header.control.length * NEXUS_NODE_CHAR_WIDTH : 0);
     const headerWidth =
         16 + // Header horizontal paddings (8 + 8)
         header.name.length * NEXUS_NODE_CHAR_WIDTH +
-        (header.control ? 4 + header.control.length * NEXUS_NODE_CHAR_WIDTH : 0) + // HeaderLeft cluster: gap + bypass eye
+        (header.controlPx !== undefined || header.control ? 4 + controlAdvance : 0) + // HeaderLeft cluster: gap + bypass eye
         6 + // gap between the left cluster and the right cluster
         header.idBadge.length * NEXUS_NODE_CHAR_WIDTH +
         extras.reduce((total, text) => total + text.length * NEXUS_NODE_BADGE_CHAR_WIDTH, 0) +

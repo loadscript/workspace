@@ -2067,7 +2067,10 @@ describe('NexusFlowNode bypass eye (header)', () => {
         expect(cluster.children).toHaveLength(2);
         expect(cluster.children[0].textContent).toBe('Sampler');
         expect(cluster.children[1]).toBe(eye);
-        expect(eye.textContent).toBe('👁');
+        // The eye is the @rightless/icons EyeIcon now (svg[data-icon="eye"]) —
+        // no text glyph rides in the button.
+        expect(eye.textContent).toBe('');
+        expect(eye.querySelector('svg[data-icon="eye"]')).not.toBeNull();
         expect(eye.getAttribute('aria-pressed')).toBe('false');
         expect(eye.getAttribute('title')).toBe('Bypass node — outputs pass the input link through');
         expect(eye.classList.contains('nodrag')).toBe(true); // never starts a card drag
@@ -2147,10 +2150,13 @@ describe('NexusFlowNode bypass eye (header)', () => {
     });
 
     test('the bypass eye adds its advance to the header width budget', () => {
-        // Control: without the control arg the legacy pins hold; with it, the
-        // cluster gap (4) + the surrogate-pair glyph (2 code units × 6.6) add up.
+        // Control: without any control arg the legacy pins hold; with the text
+        // path, the cluster gap (4) + the glyph advance (2 code units × 6.6) add up.
         expect(nexusNodeRequiredWidth({ name: 'Sampler', idBadge: '#2' }, [])).toBe(82);
         // 16 + 'Sampler'(7×6.6=46.2) + (4 + '👁'(2×6.6=13.2)) + 6 + '#2'(2×6.6=13.2) = 98.6 → 99
         expect(nexusNodeRequiredWidth({ name: 'Sampler', idBadge: '#2', control: '👁' }, [])).toBe(99);
+        // The production path: the eye is a fixed-size icon (12px), budgeted by
+        // its pixel edge — 16 + 46.2 + (4 + 12) + 6 + 13.2 = 97.4 → 98.
+        expect(nexusNodeRequiredWidth({ name: 'Sampler', idBadge: '#2', controlPx: 12 }, [])).toBe(98);
     });
 });

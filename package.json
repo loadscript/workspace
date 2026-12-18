@@ -49,6 +49,7 @@
         "@presource/core": "*",
         "@presource/react": "*",
         "@presource/workspace": "*",
+        "@rightless/icons": "*",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "reactflow": "^11.11.4"
